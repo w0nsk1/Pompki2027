@@ -87,6 +87,17 @@
         <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
             <div>
                 <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Wyzwanie Pompek 2027</h1>
+                        <p class="text-xs sm:text-sm text-slate-400">Od 1 pompki pierwszego dnia do 365 w Sylwestra</p>
+                    </div>
+                </div>
+            </div>
             <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
                 <!-- Plakietka statusu synchronizacji -->
                 <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-xs font-medium text-slate-400">
@@ -290,6 +301,46 @@
     </div>
 
     <script>
+        // Stałe konfiguracyjne aplikacji
+        const YEAR = 2027;
+        const TOTAL_DAYS = 365;
+        const TOTAL_PUSHUPS_YEAR = (TOTAL_DAYS * (TOTAL_DAYS + 1)) / 2; // 66 795
+        const STORAGE_KEY = 'pushup_challenge_2027_completed';
+        const SYNC_CONFIG_KEY = 'pushup_challenge_2027_sync_config';
+        const GIST_FILENAME = 'progress.json';
+
+        const MONTHS = [
+            { id: 'jan', name: 'Styczeń', genitive: 'stycznia', short: 'STY', days: 31 },
+            { id: 'feb', name: 'Luty', genitive: 'lutego', short: 'LUT', days: 28 },
+            { id: 'mar', name: 'Marzec', genitive: 'marca', short: 'MAR', days: 31 },
+            { id: 'apr', name: 'Kwiecień', genitive: 'kwietnia', short: 'KWI', days: 30 },
+            { id: 'may', name: 'Maj', genitive: 'maja', short: 'MAJ', days: 31 },
+            { id: 'jun', name: 'Czerwiec', genitive: 'czerwca', short: 'CZE', days: 30 },
+            { id: 'jul', name: 'Lipiec', genitive: 'lipca', short: 'LIP', days: 31 },
+            { id: 'aug', name: 'Sierpień', genitive: 'sierpnia', short: 'SIE', days: 31 },
+            { id: 'sep', name: 'Wrzesień', genitive: 'września', short: 'WRZ', days: 30 },
+            { id: 'oct', name: 'Październik', genitive: 'października', short: 'PAŹ', days: 31 },
+            { id: 'nov', name: 'Listopad', genitive: 'listopada', short: 'LIS', days: 30 },
+            { id: 'dec', name: 'Grudzień', genitive: 'grudnia', short: 'GRU', days: 31 }
+        ];
+
+        // Obliczanie numeru dzisiejszego dnia roku (1–365) dla roku 2027
+        function getTodayDayOfYear() {
+            const now = new Date();
+            if (now.getFullYear() !== YEAR) return 1;
+            const start = new Date(YEAR, 0, 1);
+            const diffMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()) - start;
+            const day = Math.floor(diffMs / (1000 * 60 * 60 * 24)) + 1;
+            return Math.min(Math.max(day, 1), TOTAL_DAYS);
+        }
+
+        // Stan aplikacji
+        let completedDays = new Set();
+        let activeTab = 'all';
+        const todayDayOfYear = getTodayDayOfYear();
+        let syncConfig = { gistId: '', token: '' };
+        let syncDebounceTimer = null;
+
         /**
          * Wczytywanie postępów z localStorage
          */
