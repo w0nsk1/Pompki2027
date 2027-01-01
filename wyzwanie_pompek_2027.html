@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wyzwanie Pompek 2027</title>
+    <!-- Ładowanie czcionki Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Ładowanie Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Konfiguracja kolorów Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#0a0c10',
+                            900: '#0f1117',
+                            800: '#181b24',
+                            700: '#212531',
+                            600: '#262b38',
+                        },
+                        emerald: {
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    },
+                    animation: {
+                        'pop': 'pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'fade-in': 'fadeIn 0.2s ease-out',
+                    },
+                    keyframes: {
+                        pop: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(0.92)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(4px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Dodatkowe style dla paska przewijania */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1117;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262b38;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #363d4f;
+        }
+        /* Ukrycie paska przewijania na zakładkach na mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-obsidian-900 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-300">
+
+    <!-- Główny kontener -->
+    <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex-grow">
+        
+        <!-- Nagłówek aplikacji -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                        <svg class="w-6 h-6 text-obsidian-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Wyzwanie Pompek <span class="text-emerald-400">2027</span></h1>
+                        <p class="text-xs sm:text-sm text-slate-400">365 dni • 66 795 pompek łącznie • +1 każdego dnia</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <button id="open-reset-modal" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-red-500/10 text-slate-400 hover:text-red-400 border border-obsidian-600 hover:border-red-500/30 text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Resetuj</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sekcja "Dzisiaj" (Szybka akcja) -->
+        <section id="today-banner" class="mb-6 rounded-2xl bg-gradient-to-r from-obsidian-800 via-obsidian-800 to-emerald-950/40 border border-obsidian-600 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col items-center justify-center shrink-0">
+                    <span id="today-day-num" class="text-lg font-extrabold text-emerald-400 leading-none">1</span>
+                    <span id="today-month-short" class="text-[10px] uppercase font-bold text-emerald-300/80 mt-0.5">STY</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold uppercase tracking-wider">Dzisiejszy cel</span>
+                        <span id="today-date-label" class="text-xs text-slate-400">1 stycznia 2027</span>
+                    </div>
+                    <p class="text-lg sm:text-xl font-bold text-white mt-0.5">
+                        Dzień <span id="today-challenge-day">1</span>: <span id="today-pushups-target" class="text-emerald-400">1</span> <span id="today-pushups-word">pompka</span>
+                    </p>
+                </div>
+            </div>
+            <button id="today-toggle-btn" class="w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md active:scale-95">
+                <!-- Treść przycisku dynamicznie ustawiana przez JS -->
+            </button>
+        </section>
+
+        <!-- Dashboard Statystyk -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            <!-- Karta 1: Łączna liczba pompek -->
+            <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Zrobione pompki</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="stat-total-pushups" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0</span>
+                        <span class="text-xs sm:text-sm text-slate-400 font-medium">/ 66 795</span>
+                    </div>
+                    <div class="w-full bg-obsidian-950 rounded-full h-2 mt-3 overflow-hidden border border-obsidian-600/50">
+                        <div id="bar-total-pushups" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5 text-right"><span id="percent-total-pushups" class="text-emerald-400 font-semibold">0.0%</span> całości</p>
+                </div>
+            </div>
+
+            <!-- Karta 2: Ukończone dni -->
+            <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ukończone dni</span>
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="stat-completed-days" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0</span>
+                        <span class="text-xs sm:text-sm text-slate-400 font-medium">/ 365 dni</span>
+                    </div>
+                    <div class="w-full bg-obsidian-950 rounded-full h-2 mt-3 overflow-hidden border border-obsidian-600/50">
+                        <div id="bar-completed-days" class="bg-gradient-to-r from-emerald-500 to-emerald-300 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5 text-right"><span id="percent-completed-days" class="text-emerald-400 font-semibold">0.0%</span> roku</p>
+                </div>
+            </div>
+
+            <!-- Karta 3: Aktualna seria (Streak) -->
+            <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Aktualna seria</span>
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="stat-streak" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0</span>
+                        <span id="stat-streak-word" class="text-xs sm:text-sm text-slate-400 font-medium">dni z rzędu</span>
+                    </div>
+                    <p id="stat-streak-hint" class="text-xs text-slate-400 mt-4 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-slate-500"></span>
+                        Zacznij dzisiaj, aby zbudować serię!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pasek zakładek (Filtrowanie miesięcy / Cały rok) -->
+        <nav class="mb-6">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2" id="month-tabs">
+                <!-- Zakładki generowane przez JS -->
+            </div>
+        </nav>
+
+        <!-- Kontener siatki miesięcy -->
+        <main id="months-container" class="space-y-6">
+            <!-- Karty miesięcy generowane przez JS -->
+        </main>
+    </div>
+
+    <!-- Stopka -->
+    <footer class="border-t border-obsidian-600/50 py-6 mt-8 text-center text-xs text-slate-500">
+        <p>Wyzwanie Pompek 2027 • Postępy zapisywane automatycznie lokalnie w Twojej przeglądarce.</p>
+    </footer>
+
+    <!-- Modal potwierdzenia resetu -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+        <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Zresetować wszystkie postępy?</h3>
+            <p class="text-sm text-slate-400 mb-6">Ta operacja wyczyści wszystkie odznaczone dni w roku 2027. Tej akcji nie można cofnąć.</p>
+            <div class="flex items-center gap-3">
+                <button id="cancel-reset-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-slate-200 text-sm font-medium transition-colors">
+                    Anuluj
+                </button>
+                <button id="confirm-reset-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-red-500/20">
+                    Tak, resetuj
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Konfiguracja roku 2027 (nieprzestępny, 365 dni)
+         */
+        const YEAR = 2027;
+        const TOTAL_DAYS = 365;
+        const TOTAL_PUSHUPS_YEAR = (TOTAL_DAYS * (TOTAL_DAYS + 1)) / 2; // 66 795
+        const STORAGE_KEY = 'pushup_challenge_2027_v1';
+
+        const MONTHS = [
+            { id: 0, name: 'Styczeń', short: 'STY', genitive: 'stycznia', days: 31 },
+            { id: 1, name: 'Luty', short: 'LUT', genitive: 'lutego', days: 28 },
+            { id: 2, name: 'Marzec', short: 'MAR', genitive: 'marca', days: 31 },
+            { id: 3, name: 'Kwiecień', short: 'KWI', genitive: 'kwietnia', days: 30 },
+            { id: 4, name: 'Maj', short: 'MAJ', genitive: 'maja', days: 31 },
+            { id: 5, name: 'Czerwiec', short: 'CZE', genitive: 'czerwca', days: 30 },
+            { id: 6, name: 'Lipiec', short: 'LIP', genitive: 'lipca', days: 31 },
+            { id: 7, name: 'Sierpień', short: 'SIE', genitive: 'sierpnia', days: 31 },
+            { id: 8, name: 'Wrzesień', short: 'WRZ', genitive: 'września', days: 30 },
+            { id: 9, name: 'Październik', short: 'PAŹ', genitive: 'października', days: 31 },
+            { id: 10, name: 'Listopad', short: 'LIS', genitive: 'listopada', days: 30 },
+            { id: 11, name: 'Grudzień', short: 'GRU', genitive: 'grudnia', days: 31 }
+        ];
+
+        // Stan aplikacji
+        let completedDays = new Set();
+        let activeTab = 'all'; // 'all' lub index miesiąca 0-11
+        let todayDayOfYear = getTodayDayOfYear();
+
+        /**
+         * Wyznacza numer dnia roku dla dzisiejszej daty.
+         * Jeśli bieżący rok to nie 2027, domyślnie wskazuje dzień 1 (1 stycznia).
+         */
+        function getTodayDayOfYear() {
+            const now = new Date();
+            if (now.getFullYear() !== YEAR) {
+                return 1;
+            }
+            const start = new Date(YEAR, 0, 1);
+            const diff = now - start;
+            const oneDay = 1000 * 60 * 60 * 24;
+            const day = Math.floor(diff / oneDay) + 1;
+            return Math.min(Math.max(day, 1), TOTAL_DAYS);
+        }
+
+        /**
+         * Zwraca obiekt z datą dla danego numeru dnia roku (1..365)
+         */
+        function getDateInfoByDayOfYear(dayOfYear) {
+            let remaining = dayOfYear;
+            for (const m of MONTHS) {
+                if (remaining <= m.days) {
+                    return {
+                        monthIndex: m.id,
+                        monthName: m.name,
+                        monthShort: m.short,
+                        monthGenitive: m.genitive,
+                        dayOfMonth: remaining
+                    };
+                }
+                remaining -= m.days;
+            }
+            return { monthIndex: 11, monthName: 'Grudzień', monthShort: 'GRU', monthGenitive: 'grudnia', dayOfMonth: 31 };
+        }
+
+        /**
+         * Polska odmiana słowa "pompka"
+         */
+        function formatPushupWord(count) {
+            if (count === 1) return 'pompka';
+            const lastDigit = count % 10;
+            const lastTwo = count % 100;
+            if (lastTwo >= 12 && lastTwo <= 14) return 'pompek';
+            if (lastDigit >= 2 && lastDigit <= 4) return 'pompki';
+            return 'pompek';
+        }
+
+        /**
+         * Wczytywanie z localStorage
+         */
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        completedDays = new Set(parsed.filter(d => Number.isInteger(d) && d >= 1 && d <= TOTAL_DAYS));
+                    }
+                }
+            } catch (e) {
+                console.error('Błąd odczytu localStorage:', e);
+            }
+        }
+
+        /**
+         * Zapisywanie do localStorage
+         */
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedDays)));
+            } catch (e) {
+                console.error('Błąd zapisu localStorage:', e);
+            }
+        }
+
+        /**
+         * Przełączanie stanu wykonania danego dnia
+         */
+        function toggleDay(dayNumber, triggerElement = null) {
+            if (completedDays.has(dayNumber)) {
+                completedDays.delete(dayNumber);
+            } else {
+                completedDays.add(dayNumber);
+            }
+            saveProgress();
+            updateUI();
+
+            // Subtelna animacja kliknięcia
+            if (triggerElement) {
+                triggerElement.classList.remove('animate-pop');
+                void triggerElement.offsetWidth; // wymuszenie reflow
+                triggerElement.classList.add('animate-pop');
+            }
+        }
+
+        /**
+         * Obliczanie aktualnej serii (streak)
+         */
+        function calculateStreak() {
+            let streak = 0;
+            // Jeśli dzisiaj jest wykonane, liczymy od dzisiaj wstecz
+            if (completedDays.has(todayDayOfYear)) {
+                let d = todayDayOfYear;
+                while (d >= 1 && completedDays.has(d)) {
+                    streak++;
+                    d--;
+                }
+            } else {
+                // W przeciwnym razie sprawdzamy serię kończącą się wczoraj
+                let d = todayDayOfYear - 1;
+                while (d >= 1 && completedDays.has(d)) {
+                    streak++;
+                    d--;
+                }
+            }
+            return streak;
+        }
+
+        /**
+         * Renderowanie zakładek miesięcy
+         */
+        function renderTabs() {
+            const container = document.getElementById('month-tabs');
+            container.innerHTML = '';
+
+            // Zakładka "Cały rok"
+            const allBtn = document.createElement('button');
+            const isAllActive = activeTab === 'all';
+            allBtn.className = `shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 border ${
+                isAllActive
+                    ? 'bg-emerald-500 text-obsidian-950 border-emerald-400 shadow-lg shadow-emerald-500/20'
+                    : 'bg-obsidian-800 text-slate-300 border-obsidian-600 hover:bg-obsidian-700 hover:text-white'
+            }`;
+            allBtn.textContent = 'Cały rok';
+            allBtn.onclick = () => {
+                activeTab = 'all';
+                renderTabs();
+                renderMonths();
+            };
+            container.appendChild(allBtn);
+
+            // Zakładki dla każdego miesiąca
+            MONTHS.forEach(m => {
+                const btn = document.createElement('button');
+                const isActive = activeTab === m.id;
+                btn.className = `shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all duration-200 border ${
+                    isActive
+                        ? 'bg-emerald-500 text-obsidian-950 border-emerald-400 font-semibold shadow-lg shadow-emerald-500/20'
+                        : 'bg-obsidian-800 text-slate-300 border-obsidian-600 hover:bg-obsidian-700 hover:text-white'
+                }`;
+                btn.textContent = m.name;
+                btn.onclick = () => {
+                    activeTab = m.id;
+                    renderTabs();
+                    renderMonths();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        /**
+         * Aktualizacja sekcji "Dzisiaj" oraz głównych statystyk
+         */
+        function updateStatsAndBanner() {
+            // Statystyki łączne
+            let totalPushupsDone = 0;
+            completedDays.forEach(d => {
+                totalPushupsDone += d;
+            });
+
+            const completedCount = completedDays.size;
+            const pushupsPercent = (totalPushupsDone / TOTAL_PUSHUPS_YEAR) * 100;
+            const daysPercent = (completedCount / TOTAL_DAYS) * 100;
+            const streak = calculateStreak();
+
+            // Aktualizacja DOM dashboardu
+            document.getElementById('stat-total-pushups').textContent = totalPushupsDone.toLocaleString('pl-PL');
+            document.getElementById('bar-total-pushups').style.width = `${pushupsPercent}%`;
+            document.getElementById('percent-total-pushups').textContent = `${pushupsPercent.toFixed(1)}%`;
+
+            document.getElementById('stat-completed-days').textContent = completedCount;
+            document.getElementById('bar-completed-days').style.width = `${daysPercent}%`;
+            document.getElementById('percent-completed-days').textContent = `${daysPercent.toFixed(1)}%`;
+
+            document.getElementById('stat-streak').textContent = streak;
+            const streakWord = streak === 1 ? 'dzień z rzędu' : 'dni z rzędu';
+            document.getElementById('stat-streak-word').textContent = streakWord;
+
+            const streakHint = document.getElementById('stat-streak-hint');
+            if (streak > 0) {
+                streakHint.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Świetna robota! Trzymaj tempo.`;
+            } else {
+                streakHint.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> Zacznij dzisiaj, aby zbudować serię!`;
+            }
+
+            // Aktualizacja banera "Dzisiaj"
+            const todayInfo = getDateInfoByDayOfYear(todayDayOfYear);
+            const isTodayDone = completedDays.has(todayDayOfYear);
+
+            document.getElementById('today-day-num').textContent = todayInfo.dayOfMonth;
+            document.getElementById('today-month-short').textContent = todayInfo.monthShort;
+            document.getElementById('today-date-label').textContent = `${todayInfo.dayOfMonth} ${todayInfo.monthGenitive} ${YEAR}`;
+            document.getElementById('today-challenge-day').textContent = todayDayOfYear;
+            document.getElementById('today-pushups-target').textContent = todayDayOfYear;
+            document.getElementById('today-pushups-word').textContent = formatPushupWord(todayDayOfYear);
+
+            const todayBtn = document.getElementById('today-toggle-btn');
+            if (isTodayDone) {
+                todayBtn.className = 'w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 bg-obsidian-700 hover:bg-obsidian-600 text-emerald-400 border border-emerald-500/30 active:scale-95';
+                todayBtn.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Wykonane!</span>
+                `;
+            } else {
+                todayBtn.className = 'w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 shadow-lg shadow-emerald-500/20 active:scale-95';
+                todayBtn.innerHTML = `
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                    </svg>
+                    <span>Oznacz jako zrobione</span>
+                `;
+            }
+            todayBtn.onclick = () => toggleDay(todayDayOfYear);
+        }
+
+        /**
+         * Renderowanie kart miesięcy i kafelków dni
+         */
+        function renderMonths() {
+            const container = document.getElementById('months-container');
+            container.innerHTML = '';
+
+            let dayCounter = 1;
+
+            MONTHS.forEach((month) => {
+                const startDayOfYear = dayCounter;
+                const endDayOfYear = dayCounter + month.days - 1;
+                dayCounter += month.days;
+
+                // Filtrowanie po aktywnej zakładce
+                if (activeTab !== 'all' && activeTab !== month.id) {
+                    return;
+                }
+
+                // Obliczenia dla konkretnego miesiąca
+                let monthTotalPushups = 0;
+                let monthDonePushups = 0;
+                let monthDoneDays = 0;
+
+                for (let d = startDayOfYear; d <= endDayOfYear; d++) {
+                    monthTotalPushups += d;
+                    if (completedDays.has(d)) {
+                        monthDonePushups += d;
+                        monthDoneDays++;
+                    }
+                }
+
+                const monthPercent = (monthDoneDays / month.days) * 100;
+
+                // Karta miesiąca
+                const card = document.createElement('section');
+                card.className = 'bg-obsidian-800 border border-obsidian-600 rounded-2xl p-4 sm:p-6 shadow-md animate-fade-in';
+
+                // Nagłówek karty miesiąca
+                const header = document.createElement('div');
+                header.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-obsidian-600/60';
+                header.innerHTML = `
+                    <div class="flex items-center justify-between sm:justify-start gap-3">
+                        <h2 class="text-lg sm:text-xl font-bold text-white">${month.name}</h2>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            monthDoneDays === month.days
+                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                : 'bg-obsidian-700 text-slate-300'
+                        }">
+                            ${monthDoneDays} / ${month.days} dni
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-4 w-full sm:w-auto">
+                        <div class="text-xs text-slate-400 whitespace-nowrap">
+                            Suma: <span class="font-semibold text-slate-200">${monthDonePushups.toLocaleString('pl-PL')}</span> / ${monthTotalPushups.toLocaleString('pl-PL')}
+                        </div>
+                        <div class="w-full sm:w-32 bg-obsidian-950 rounded-full h-2 overflow-hidden border border-obsidian-600/50">
+                            <div class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: ${monthPercent}%"></div>
+                        </div>
+                    </div>
+                `;
+                card.appendChild(header);
+
+                // Siatka dni w miesiącu
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 lg:grid-cols-8 xl:grid-cols-10 gap-2.5';
+
+                for (let dayOfMonth = 1; dayOfMonth <= month.days; dayOfMonth++) {
+                    const currentDayOfYear = startDayOfYear + dayOfMonth - 1;
+                    const isDone = completedDays.has(currentDayOfYear);
+                    const isToday = currentDayOfYear === todayDayOfYear;
+
+                    const tile = document.createElement('button');
+                    tile.type = 'button';
+                    tile.setAttribute('aria-label', `${dayOfMonth} ${month.genitive}, ${currentDayOfYear} pompek`);
+                    tile.className = `relative group rounded-xl p-2.5 flex flex-col items-center justify-center transition-all duration-150 border text-center select-none ${
+                        isDone
+                            ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/25 shadow-sm shadow-emerald-500/10'
+                            : isToday
+                                ? 'bg-obsidian-700 border-emerald-400/70 text-white hover:bg-obsidian-600 ring-1 ring-emerald-400/30'
+                                : 'bg-obsidian-900/60 border-obsidian-600/80 text-slate-300 hover:border-slate-500 hover:bg-obsidian-700/70'
+                    }`;
+
+                    tile.innerHTML = `
+                        ${isToday ? `<span class="absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-obsidian-800" title="Dzisiaj"></span>` : ''}
+                        <span class="text-[10px] font-medium ${isDone ? 'text-emerald-400/80' : 'text-slate-500'}">${dayOfMonth} ${month.short}</span>
+                        <span class="text-base sm:text-lg font-extrabold leading-tight mt-0.5 ${isDone ? 'text-emerald-400' : 'text-white'}">${currentDayOfYear}</span>
+                        <span class="text-[9px] uppercase tracking-wider mt-0.5 ${isDone ? 'text-emerald-400/70' : 'text-slate-500'}">pomp.</span>
+                        ${isDone ? `
+                            <div class="absolute top-1 left-1 w-3.5 h-3.5 rounded-full bg-emerald-500 text-obsidian-950 flex items-center justify-center">
+                                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                        ` : ''}
+                    `;
+
+                    tile.addEventListener('click', () => toggleDay(currentDayOfYear, tile));
+                    grid.appendChild(tile);
+                }
+
+                card.appendChild(grid);
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * Pełna aktualizacja interfejsu
+         */
+        function updateUI() {
+            updateStatsAndBanner();
+            renderMonths();
+        }
+
+        /**
+         * Obsługa modalu resetowania
+         */
+        function setupResetModal() {
+            const modal = document.getElementById('reset-modal');
+            const openBtn = document.getElementById('open-reset-modal');
+            const cancelBtn = document.getElementById('cancel-reset-btn');
+            const confirmBtn = document.getElementById('confirm-reset-btn');
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            openBtn.addEventListener('click', () => {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+
+            cancelBtn.addEventListener('click', closeModal);
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            confirmBtn.addEventListener('click', () => {
+                completedDays.clear();
+                saveProgress();
+                updateUI();
+                closeModal();
+            });
+        }
+
+        // Inicjalizacja po załadowaniu DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            renderTabs();
+            updateUI();
+            setupResetModal();
+        });
+    </script>
+</body>
+</html>
