@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wyzwanie Pompek 2027</title>
+    <!-- Ładowanie czcionki Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Ładowanie Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Konfiguracja kolorów Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#0a0c10',
+                            900: '#0f1117',
+                            800: '#181b24',
+                            700: '#212531',
+                            600: '#262b38',
+                        },
+                        emerald: {
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    },
+                    animation: {
+                        'pop': 'pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                        'fade-in': 'fadeIn 0.2s ease-out',
+                    },
+                    keyframes: {
+                        pop: {
+                            '0%': { transform: 'scale(1)' },
+                            '50%': { transform: 'scale(0.92)' },
+                            '100%': { transform: 'scale(1)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(4px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Dodatkowe style dla paska przewijania */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1117;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262b38;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #363d4f;
+        }
+        /* Ukrycie paska przewijania na zakładkach na mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-obsidian-900 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-300">
+
+    <!-- Główny kontener -->
+    <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex-grow">
+        
+        <!-- Nagłówek aplikacji -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div>
+                <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+                <!-- Plakietka statusu synchronizacji -->
+                <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-xs font-medium text-slate-400">
+                    <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    <span id="sync-status-text">Lokalnie</span>
+                </span>
+                <!-- Przycisk Sync (GitHub) -->
+                <button id="open-sync-modal" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-emerald-500/10 text-slate-200 hover:text-emerald-400 border border-obsidian-600 hover:border-emerald-500/30 text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span>Sync (GitHub)</span>
+                </button>
+                <button id="open-reset-modal" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-red-500/10 text-slate-400 hover:text-red-400 border border-obsidian-600 hover:border-red-500/30 text-xs sm:text-sm font-medium transition-all duration-200 flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    <span>Resetuj rok</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sekcja "Dzisiaj" (Szybka akcja) -->
+        <section id="today-banner" class="mb-6 rounded-2xl bg-gradient-to-r from-obsidian-800 via-obsidian-800 to-emerald-950/40 border border-obsidian-600 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col items-center justify-center shrink-0">
+                    <span id="today-day-num" class="text-lg font-extrabold text-emerald-400 leading-none">1</span>
+                    <span id="today-month-short" class="text-[10px] uppercase font-bold text-emerald-300/80 mt-0.5">STY</span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px] font-semibold uppercase tracking-wider">Dzisiejszy cel</span>
+                        <span id="today-date-label" class="text-xs text-slate-400">1 stycznia 2027</span>
+                    </div>
+                    <p class="text-lg sm:text-xl font-bold text-white mt-0.5">
+                        Dzień <span id="today-challenge-day">1</span>: <span id="today-pushups-target" class="text-emerald-400">1</span> <span id="today-pushups-word">pompka</span>
+                    </p>
+                </div>
+            </div>
+            <button id="today-toggle-btn" class="w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md active:scale-95">
+                <!-- Treść przycisku dynamicznie ustawiana przez JS -->
+            </button>
+        </section>
+
+        <!-- Dashboard Statystyk -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            <!-- Karta 1: Łączna liczba pompek -->
+            <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Zrobione pompki</span>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="stat-total-pushups" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0</span>
+                        <span class="text-xs sm:text-sm text-slate-400 font-medium">/ 66 795</span>
+                    </div>
+                    <div class="w-full bg-obsidian-950 rounded-full h-2 mt-3 overflow-hidden border border-obsidian-600/50">
+                        <div id="bar-total-pushups" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5 text-right"><span id="percent-total-pushups" class="text-emerald-400 font-semibold">0.0%</span> całości</p>
+                </div>
+            </div>
+
+            <!-- Karta 2: Ukończone dni -->
+            <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ukończone dni</span>
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center text-blue-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="stat-completed-days" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0</span>
+                        <span class="text-xs sm:text-sm text-slate-400 font-medium">/ 365</span>
+                    </div>
+                    <div class="w-full bg-obsidian-950 rounded-full h-2 mt-3 overflow-hidden border border-obsidian-600/50">
+                        <div id="bar-completed-days" class="bg-gradient-to-r from-blue-500 to-cyan-400 h-2 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5 text-right"><span id="percent-completed-days" class="text-blue-400 font-semibold">0.0%</span> roku</p>
+                </div>
+            </div>
+
+            <!-- Karta 3: Aktualna seria -->
+            <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl p-5 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Aktualna seria</span>
+                    <div class="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <span id="stat-current-streak" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0</span>
+                        <span id="stat-streak-word" class="text-xs sm:text-sm text-slate-400 font-medium">dni</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-4">Najdłuższa seria: <span id="stat-best-streak" class="text-amber-400 font-semibold">0</span> dni</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Nawigacja po miesiącach -->
+        <nav class="mb-6">
+            <div id="month-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+                <!-- Zakładki generowane dynamicznie przez JS -->
+            </div>
+        </nav>
+
+        <!-- Siatka miesięcy i dni -->
+        <main id="months-container" class="space-y-6">
+            <!-- Karty miesięcy generowane dynamicznie przez JS -->
+        </main>
+    </div>
+
+    <!-- Stopka -->
+    <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 border-t border-obsidian-800/80">
+        Wyzwanie Pompek 2027 &bull; Cel roczny: 66 795 pompek (1 + 2 + ... + 365)
+    </footer>
+
+    <!-- Modal ustawień synchronizacji GitHub Gist -->
+    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+        <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white leading-tight">Synchronizacja GitHub Gist</h3>
+                        <p class="text-xs text-slate-400">Dane zapisywane wyłącznie lokalnie w przeglądarce</p>
+                    </div>
+                </div>
+                <button id="close-sync-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-700 transition-colors" aria-label="Zamknij">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="space-y-4 mb-5">
+                <div>
+                    <label for="sync-gist-id" class="block text-xs font-semibold text-slate-300 mb-1.5">Gist ID</label>
+                    <input id="sync-gist-id" type="text" placeholder="np. a1b2c3d4e5f6g7h8i9j0..." autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-600 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors">
+                </div>
+                <div>
+                    <label for="sync-token" class="block text-xs font-semibold text-slate-300 mb-1.5">GitHub Token (ghp_...)</label>
+                    <input id="sync-token" type="password" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-600 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors">
+                </div>
+                <p id="sync-modal-feedback" class="hidden text-xs rounded-xl px-3 py-2 border"></p>
+            </div>
+
+            <div class="space-y-2.5">
+                <button id="sync-save-btn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 text-sm font-semibold transition-colors shadow-lg shadow-emerald-500/20">
+                    Zapisz i połącz
+                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="sync-pull-btn" class="py-2.5 px-3 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-slate-200 text-xs sm:text-sm font-medium border border-obsidian-600 transition-colors">
+                        Pobierz z GitHuba
+                    </button>
+                    <button id="sync-push-btn" class="py-2.5 px-3 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-slate-200 text-xs sm:text-sm font-medium border border-obsidian-600 transition-colors">
+                        Wyślij na GitHuba
+                    </button>
+                </div>
+                <button id="sync-disconnect-btn" class="w-full py-2 px-4 rounded-xl bg-transparent hover:bg-red-500/10 text-slate-400 hover:text-red-400 border border-obsidian-600 hover:border-red-500/30 text-xs font-medium transition-colors">
+                    Rozłącz
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal potwierdzenia resetu -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+        <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">Zresetować wszystkie postępy?</h3>
+            <p class="text-sm text-slate-400 mb-6">Ta operacja wyczyści wszystkie odznaczone dni w roku 2027. Tej akcji nie można cofnąć.</p>
+            <div class="flex items-center gap-3">
+                <button id="cancel-reset-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-slate-200 text-sm font-medium transition-colors">
+                    Anuluj
+                </button>
+                <button id="confirm-reset-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-red-500 hover:bg-red-600 text-white text-sm font-semibold transition-colors shadow-lg shadow-red-500/20">
+                    Tak, resetuj
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Wczytywanie postępów z localStorage
+         */
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        completedDays = new Set(parsed.filter(d => Number.isInteger(d) && d >= 1 && d <= TOTAL_DAYS));
+                    }
+                }
+            } catch (e) {
+                console.error('Błąd odczytu postępów z localStorage:', e);
+                completedDays = new Set();
+            }
+        }
+
+        /**
+         * Zapisywanie postępów do localStorage
+         */
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedDays)));
+            } catch (e) {
+                console.error('Błąd zapisu postępów do localStorage:', e);
+            }
+        }
+
+        /**
+         * Polska odmiana słowa "pompka"
+         */
+        function getPushupWord(count) {
+            if (count === 1) return 'pompka';
+            const mod10 = count % 10;
+            const mod100 = count % 100;
+            if (mod10 >= 2 && mod10 <= 4 && !(mod100 >= 12 && mod100 <= 14)) return 'pompki';
+            return 'pompek';
+        }
+
+        /**
+         * Polska odmiana słowa "dzień"
+         */
+        function getDayWord(count) {
+            return count === 1 ? 'dzień' : 'dni';
+        }
+
+        /**
+         * Zamienia numer dnia roku (1-365) na datę (miesiąc i dzień miesiąca)
+         */
+        function getDateInfoFromDayOfYear(dayOfYear) {
+            let remaining = dayOfYear;
+            for (const m of MONTHS) {
+                if (remaining <= m.days) {
+                    return { month: m, dayOfMonth: remaining };
+                }
+                remaining -= m.days;
+            }
+            return { month: MONTHS[11], dayOfMonth: 31 };
+        }
+
+        /**
+         * Oblicza aktualną i najdłuższą serię dni
+         */
+        function calculateStreaks() {
+            let bestStreak = 0;
+            let running = 0;
+            for (let d = 1; d <= TOTAL_DAYS; d++) {
+                if (completedDays.has(d)) {
+                    running++;
+                    if (running > bestStreak) bestStreak = running;
+                } else {
+                    running = 0;
+                }
+            }
+
+            let currentStreak = 0;
+            let startDay = completedDays.has(todayDayOfYear) ? todayDayOfYear : todayDayOfYear - 1;
+            while (startDay >= 1 && completedDays.has(startDay)) {
+                currentStreak++;
+                startDay--;
+            }
+
+            return { currentStreak, bestStreak };
+        }
+
+        /**
+         * Renderuje zakładki wyboru miesięcy
+         */
+        function renderTabs() {
+            const container = document.getElementById('month-tabs');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const createTab = (id, label) => {
+                const isActive = activeTab === id;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = label;
+                btn.className = isActive
+                    ? 'px-3.5 py-2 rounded-xl bg-emerald-500 text-obsidian-950 text-xs sm:text-sm font-bold whitespace-nowrap transition-all shadow-md shadow-emerald-500/20'
+                    : 'px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-300 border border-obsidian-600 text-xs sm:text-sm font-medium whitespace-nowrap transition-all';
+                btn.addEventListener('click', () => {
+                    activeTab = id;
+                    renderTabs();
+                    renderMonths();
+                });
+                return btn;
+            };
+
+            container.appendChild(createTab('all', 'Cały rok'));
+            MONTHS.forEach(m => {
+                container.appendChild(createTab(m.id, m.name));
+            });
+        }
+
+        /**
+         * Renderuje siatkę miesięcy i przycisków dni
+         */
+        function renderMonths() {
+            const container = document.getElementById('months-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            let dayCursor = 1;
+            MONTHS.forEach(month => {
+                const monthStart = dayCursor;
+                const monthDays = [];
+                let monthDone = 0;
+
+                for (let i = 1; i <= month.days; i++) {
+                    const d = monthStart + i - 1;
+                    monthDays.push({ dayOfYear: d, dayOfMonth: i });
+                    if (completedDays.has(d)) monthDone++;
+                }
+                dayCursor += month.days;
+
+                if (activeTab !== 'all' && activeTab !== month.id) return;
+
+                const percent = ((monthDone / month.days) * 100).toFixed(0);
+                const section = document.createElement('section');
+                section.className = 'bg-obsidian-800 border border-obsidian-600 rounded-2xl p-4 sm:p-5';
+
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between gap-3 mb-4';
+                header.innerHTML = `
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-white">${month.name}</h2>
+                        <p class="text-xs text-slate-400">Dni ${monthStart}–${monthStart + month.days - 1} (${monthDone}/${month.days} ukończono)</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-obsidian-900 border border-obsidian-600 text-xs font-semibold ${monthDone === month.days ? 'text-emerald-400 border-emerald-500/40' : 'text-slate-300'}">${percent}%</span>
+                `;
+                section.appendChild(header);
+
+                const grid = document.createElement('div');
+                grid.className = 'grid grid-cols-4 sm:grid-cols-7 md:grid-cols-8 lg:grid-cols-10 gap-2';
+
+                monthDays.forEach(({ dayOfYear, dayOfMonth }) => {
+                    const isDone = completedDays.has(dayOfYear);
+                    const isToday = dayOfYear === todayDayOfYear;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.title = `${dayOfMonth} ${month.genitive} 2027 — Dzień ${dayOfYear}: ${dayOfYear} ${getPushupWord(dayOfYear)}`;
+                    btn.className = [
+                        'relative flex flex-col items-center justify-center p-2 rounded-xl border transition-all duration-150 select-none active:scale-95',
+                        isDone
+                            ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/30'
+                            : 'bg-obsidian-900/70 border-obsidian-600/80 text-slate-300 hover:border-emerald-500/40 hover:bg-obsidian-700',
+                        isToday ? 'ring-2 ring-emerald-400/70 ring-offset-1 ring-offset-obsidian-800' : ''
+                    ].join(' ');
+
+                    btn.innerHTML = `
+                        <span class="text-[10px] font-medium ${isDone ? 'text-emerald-400/80' : 'text-slate-500'}">${dayOfMonth} ${month.short}</span>
+                        <span class="text-sm font-extrabold leading-tight mt-0.5 ${isDone ? 'text-emerald-300' : 'text-white'}">${dayOfYear}</span>
+                        ${isDone ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+                    `;
+                    btn.addEventListener('click', () => toggleDay(dayOfYear, btn));
+                    grid.appendChild(btn);
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
+            });
+        }
+
+        /**
+         * Aktualizuje cały interfejs (baner dzisiaj, statystyki, siatkę dni)
+         */
+        function updateUI() {
+            const totalCompletedDays = completedDays.size;
+            let totalCompletedPushups = 0;
+            completedDays.forEach(d => {
+                totalCompletedPushups += d;
+            });
+
+            const pushupsPercent = ((totalCompletedPushups / TOTAL_PUSHUPS_YEAR) * 100).toFixed(1);
+            const daysPercent = ((totalCompletedDays / TOTAL_DAYS) * 100).toFixed(1);
+            const { currentStreak, bestStreak } = calculateStreaks();
+
+            const elTotalPushups = document.getElementById('stat-total-pushups');
+            const elBarPushups = document.getElementById('bar-total-pushups');
+            const elPercentPushups = document.getElementById('percent-total-pushups');
+            const elCompletedDays = document.getElementById('stat-completed-days');
+            const elBarDays = document.getElementById('bar-completed-days');
+            const elPercentDays = document.getElementById('percent-completed-days');
+            const elCurrentStreak = document.getElementById('stat-current-streak');
+            const elStreakWord = document.getElementById('stat-streak-word');
+            const elBestStreak = document.getElementById('stat-best-streak');
+
+            if (elTotalPushups) elTotalPushups.textContent = totalCompletedPushups.toLocaleString('pl-PL');
+            if (elBarPushups) elBarPushups.style.width = `${pushupsPercent}%`;
+            if (elPercentPushups) elPercentPushups.textContent = `${pushupsPercent}%`;
+            if (elCompletedDays) elCompletedDays.textContent = totalCompletedDays;
+            if (elBarDays) elBarDays.style.width = `${daysPercent}%`;
+            if (elPercentDays) elPercentDays.textContent = `${daysPercent}%`;
+            if (elCurrentStreak) elCurrentStreak.textContent = currentStreak;
+            if (elStreakWord) elStreakWord.textContent = getDayWord(currentStreak);
+            if (elBestStreak) elBestStreak.textContent = bestStreak;
+
+            // Aktualizacja banera "Dzisiaj"
+            const info = getDateInfoFromDayOfYear(todayDayOfYear);
+            const isTodayDone = completedDays.has(todayDayOfYear);
+            const elTodayNum = document.getElementById('today-day-num');
+            const elTodayShort = document.getElementById('today-month-short');
+            const elTodayLabel = document.getElementById('today-date-label');
+            const elTodayDay = document.getElementById('today-challenge-day');
+            const elTodayTarget = document.getElementById('today-pushups-target');
+            const elTodayWord = document.getElementById('today-pushups-word');
+            const elTodayBtn = document.getElementById('today-toggle-btn');
+
+            if (elTodayNum) elTodayNum.textContent = info.dayOfMonth;
+            if (elTodayShort) elTodayShort.textContent = info.month.short;
+            if (elTodayLabel) elTodayLabel.textContent = `${info.dayOfMonth} ${info.month.genitive} ${YEAR}`;
+            if (elTodayDay) elTodayDay.textContent = todayDayOfYear;
+            if (elTodayTarget) elTodayTarget.textContent = todayDayOfYear;
+            if (elTodayWord) elTodayWord.textContent = getPushupWord(todayDayOfYear);
+
+            if (elTodayBtn) {
+                elTodayBtn.onclick = () => toggleDay(todayDayOfYear, elTodayBtn);
+                if (isTodayDone) {
+                    elTodayBtn.className = 'w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md active:scale-95 bg-obsidian-700 hover:bg-obsidian-600 text-emerald-400 border border-emerald-500/40';
+                    elTodayBtn.innerHTML = '<span>✓ Dzisiaj zrobione!</span>';
+                } else {
+                    elTodayBtn.className = 'w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 bg-emerald-500 hover:bg-emerald-400 text-obsidian-950';
+                    elTodayBtn.innerHTML = '<span>Oznacz jako wykonane</span>';
+                }
+            }
+
+            renderMonths();
+        }
+
+        /**
+         * Wczytywanie konfiguracji synchronizacji z localStorage
+         */
+        function loadSyncConfig() {
+            try {
+                const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed.gistId === 'string' && typeof parsed.token === 'string') {
+                        syncConfig = {
+                            gistId: parsed.gistId.trim(),
+                            token: parsed.token.trim()
+                        };
+                    }
+                }
+            } catch (e) {
+                console.error('Błąd odczytu konfiguracji sync:', e);
+            }
+        }
+
+        /**
+         * Zapisywanie konfiguracji synchronizacji do localStorage
+         */
+        function saveSyncConfig() {
+            try {
+                localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+            } catch (e) {
+                console.error('Błąd zapisu konfiguracji sync:', e);
+            }
+        }
+
+        /**
+         * Sprawdza, czy synchronizacja jest skonfigurowana
+         */
+        function isSyncConfigured() {
+            return Boolean(syncConfig.gistId && syncConfig.token);
+        }
+
+        /**
+         * Aktualizuje dyskretną plakietkę statusu synchronizacji w nagłówku
+         */
+        function setSyncStatus(state, customText = '') {
+            const badge = document.getElementById('sync-status-badge');
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+            if (!badge || !dot || !text) return;
+
+            if (state === 'local') {
+                dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+                text.textContent = customText || 'Lokalnie';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-xs font-medium text-slate-400';
+            } else if (state === 'syncing') {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                text.textContent = customText || 'Synchronizowanie...';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-medium text-amber-300';
+            } else if (state === 'synced') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.textContent = customText || 'Zsynchronizowano';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-medium text-emerald-300';
+            } else if (state === 'error') {
+                dot.className = 'w-2 h-2 rounded-full bg-red-400';
+                text.textContent = customText || 'Błąd sync';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs font-medium text-red-300';
+            }
+        }
+
+        /**
+         * Komunikat zwrotny w modalu synchronizacji
+         */
+        function showSyncFeedback(message, type = 'info') {
+            const el = document.getElementById('sync-modal-feedback');
+            if (!el) return;
+            el.textContent = message;
+            el.classList.remove('hidden');
+            if (type === 'success') {
+                el.className = 'text-xs rounded-xl px-3 py-2 border bg-emerald-500/10 border-emerald-500/30 text-emerald-300';
+            } else if (type === 'error') {
+                el.className = 'text-xs rounded-xl px-3 py-2 border bg-red-500/10 border-red-500/30 text-red-300';
+            } else {
+                el.className = 'text-xs rounded-xl px-3 py-2 border bg-obsidian-900 border-obsidian-600 text-slate-300';
+            }
+        }
+
+        /**
+         * Pobiera plik progress.json z GitHub Gist
+         */
+        async function pullFromGist(showModalMsg = false) {
+            if (!isSyncConfigured()) {
+                setSyncStatus('local');
+                if (showModalMsg) showSyncFeedback('Wpisz najpierw Gist ID i Token.', 'error');
+                return false;
+            }
+
+            setSyncStatus('syncing', 'Pobieranie...');
+            try {
+                const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `token ${syncConfig.token}`,
+                        'Accept': 'application/vnd.github+json'
+                    },
+                    cache: 'no-store'
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                const file = data.files && data.files[GIST_FILENAME];
+                if (file && typeof file.content === 'string') {
+                    const trimmed = file.content.trim();
+                    if (trimmed && trimmed !== '{}') {
+                        const parsed = JSON.parse(trimmed);
+                        if (Array.isArray(parsed.completed)) {
+                            completedDays = new Set(parsed.completed.filter(d => Number.isInteger(d) && d >= 1 && d <= TOTAL_DAYS));
+                            saveProgress();
+                            updateUI();
+                        }
+                    }
+                }
+
+                setSyncStatus('synced');
+                if (showModalMsg) showSyncFeedback('Pobrano aktualne dane z GitHub Gist.', 'success');
+                return true;
+            } catch (err) {
+                console.error('Błąd pobierania z Gist:', err);
+                setSyncStatus('error');
+                if (showModalMsg) showSyncFeedback(`Nie udało się pobrać danych (${err.message}). Sprawdź ID i token.`, 'error');
+                return false;
+            }
+        }
+
+        /**
+         * Wysyła aktualny stan completedDays do pliku progress.json w GitHub Gist
+         */
+        async function pushToGist(showModalMsg = false) {
+            if (!isSyncConfigured()) {
+                setSyncStatus('local');
+                if (showModalMsg) showSyncFeedback('Wpisz najpierw Gist ID i Token.', 'error');
+                return false;
+            }
+
+            setSyncStatus('syncing', 'Wysyłanie...');
+            try {
+                const payload = {
+                    completed: Array.from(completedDays).sort((a, b) => a - b),
+                    updatedAt: new Date().toISOString()
+                };
+
+                const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(syncConfig.gistId)}`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Authorization': `token ${syncConfig.token}`,
+                        'Accept': 'application/vnd.github+json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        files: {
+                            [GIST_FILENAME]: {
+                                content: JSON.stringify(payload, null, 2)
+                            }
+                        }
+                    })
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                setSyncStatus('synced');
+                if (showModalMsg) showSyncFeedback('Wysłano aktualne postępy na GitHub Gist.', 'success');
+                return true;
+            } catch (err) {
+                console.error('Błąd wysyłania do Gist:', err);
+                setSyncStatus('error');
+                if (showModalMsg) showSyncFeedback(`Nie udało się wysłać danych (${err.message}).`, 'error');
+                return false;
+            }
+        }
+
+        /**
+         * Planuje automatyczne wysłanie zmian z debounce ok. 600 ms
+         */
+        function scheduleAutoPush() {
+            if (!isSyncConfigured()) return;
+            setSyncStatus('syncing');
+            clearTimeout(syncDebounceTimer);
+            syncDebounceTimer = setTimeout(() => {
+                pushToGist(false);
+            }, 600);
+        }
+
+        /**
+         * Przełączanie stanu wykonania danego dnia
+         */
+        function toggleDay(dayNumber, triggerElement = null) {
+            if (completedDays.has(dayNumber)) {
+                completedDays.delete(dayNumber);
+            } else {
+                completedDays.add(dayNumber);
+            }
+            saveProgress();
+            updateUI();
+            scheduleAutoPush();
+
+            // Subtelna animacja kliknięcia
+            if (triggerElement) {
+                triggerElement.classList.remove('animate-pop');
+                void triggerElement.offsetWidth; // wymuszenie reflow
+                triggerElement.classList.add('animate-pop');
+            }
+        }
+
+        /**
+         * Obsługa modalu ustawień synchronizacji GitHub Gist
+         */
+        function setupSyncModal() {
+            const modal = document.getElementById('sync-modal');
+            const openBtn = document.getElementById('open-sync-modal');
+            const closeBtn = document.getElementById('close-sync-modal');
+            const gistInput = document.getElementById('sync-gist-id');
+            const tokenInput = document.getElementById('sync-token');
+            const saveBtn = document.getElementById('sync-save-btn');
+            const pullBtn = document.getElementById('sync-pull-btn');
+            const pushBtn = document.getElementById('sync-push-btn');
+            const disconnectBtn = document.getElementById('sync-disconnect-btn');
+            const feedback = document.getElementById('sync-modal-feedback');
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            openBtn.addEventListener('click', () => {
+                gistInput.value = syncConfig.gistId;
+                tokenInput.value = syncConfig.token;
+                feedback.classList.add('hidden');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            saveBtn.addEventListener('click', async () => {
+                const gistId = gistInput.value.trim();
+                const token = tokenInput.value.trim();
+                if (!gistId || !token) {
+                    showSyncFeedback('Uzupełnij oba pola: Gist ID oraz GitHub Token.', 'error');
+                    return;
+                }
+                syncConfig = { gistId, token };
+                saveSyncConfig();
+                const ok = await pullFromGist(true);
+                if (!ok) {
+                    showSyncFeedback('Zapisano dane, ale połączenie nie powiodło się. Sprawdź Gist ID i token.', 'error');
+                }
+            });
+
+            pullBtn.addEventListener('click', () => {
+                syncConfig.gistId = gistInput.value.trim() || syncConfig.gistId;
+                syncConfig.token = tokenInput.value.trim() || syncConfig.token;
+                pullFromGist(true);
+            });
+
+            pushBtn.addEventListener('click', () => {
+                syncConfig.gistId = gistInput.value.trim() || syncConfig.gistId;
+                syncConfig.token = tokenInput.value.trim() || syncConfig.token;
+                pushToGist(true);
+            });
+
+            disconnectBtn.addEventListener('click', () => {
+                clearTimeout(syncDebounceTimer);
+                syncConfig = { gistId: '', token: '' };
+                try {
+                    localStorage.removeItem(SYNC_CONFIG_KEY);
+                } catch (e) {
+                    console.error('Błąd usuwania konfiguracji sync:', e);
+                }
+                gistInput.value = '';
+                tokenInput.value = '';
+                setSyncStatus('local');
+                showSyncFeedback('Rozłączono synchronizację. Dane lokalne pozostały bezpieczne.', 'info');
+            });
+        }
+
+        /**
+         * Obsługa modalu resetowania
+         */
+        function setupResetModal() {
+            const modal = document.getElementById('reset-modal');
+            const openBtn = document.getElementById('open-reset-modal');
+            const cancelBtn = document.getElementById('cancel-reset-btn');
+            const confirmBtn = document.getElementById('confirm-reset-btn');
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            openBtn.addEventListener('click', () => {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+
+            cancelBtn.addEventListener('click', closeModal);
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            confirmBtn.addEventListener('click', () => {
+                completedDays.clear();
+                saveProgress();
+                updateUI();
+                scheduleAutoPush();
+                closeModal();
+            });
+        }
+
+        // Inicjalizacja po załadowaniu DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            loadSyncConfig();
+            renderTabs();
+            updateUI();
+            setupSyncModal();
+            setupResetModal();
+            if (isSyncConfigured()) {
+                pullFromGist(false);
+            } else {
+                setSyncStatus('local');
+            }
+        });
+    </script>
+</body>
+</html>
