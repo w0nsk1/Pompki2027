@@ -135,11 +135,26 @@
                     <p class="text-lg sm:text-xl font-bold text-white mt-0.5">
                         Dzień <span id="today-challenge-day">1</span>: <span id="today-pushups-target" class="text-emerald-400">1</span> <span id="today-pushups-word">pompka</span>
                     </p>
+                    <!-- Pasek częściowego postępu dla dzisiejszego dnia -->
+                    <div id="today-partial-wrap" class="hidden mt-2 flex items-center gap-2.5">
+                        <div class="w-32 sm:w-44 bg-obsidian-950 rounded-full h-1.5 overflow-hidden border border-obsidian-600/60">
+                            <div id="today-partial-bar" class="bg-emerald-400 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <span id="today-partial-text" class="text-[11px] font-medium text-emerald-300">0 / 1</span>
+                    </div>
                 </div>
             </div>
-            <button id="today-toggle-btn" class="w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md active:scale-95">
-                <!-- Treść przycisku dynamicznie ustawiana przez JS -->
-            </button>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button id="today-counter-btn" class="px-4 py-3 rounded-xl font-semibold text-sm bg-obsidian-700 hover:bg-obsidian-600 text-slate-200 border border-obsidian-600 transition-all duration-200 flex items-center justify-center gap-1.5 active:scale-95 shrink-0">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    <span>Licznik</span>
+                </button>
+                <button id="today-toggle-btn" class="flex-1 sm:flex-none px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md active:scale-95">
+                    <!-- Treść przycisku dynamicznie ustawiana przez JS -->
+                </button>
+            </div>
         </section>
 
         <!-- Dashboard Statystyk -->
@@ -223,8 +238,65 @@
 
     <!-- Stopka -->
     <footer class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 border-t border-obsidian-800/80">
-        Wyzwanie Pompek 2027 &bull; Cel roczny: 66 795 pompek (1 + 2 + ... + 365)
+        Wyzwanie Pompek 2027
     </footer>
+
+    <!-- Modal licznika pompek dla wybranego dnia -->
+    <div id="counter-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+        <div class="bg-obsidian-800 border border-obsidian-600 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                    <span id="counter-date-label" class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">1 stycznia 2027</span>
+                    <h3 class="text-xl font-extrabold text-white leading-tight mt-0.5">Dzień <span id="counter-day-num">1</span></h3>
+                </div>
+                <button id="close-counter-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-700 transition-colors" aria-label="Zamknij">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Podgląd postępu dnia -->
+            <div class="bg-obsidian-950/70 border border-obsidian-600/80 rounded-2xl p-4 mb-4 text-center">
+                <div class="flex items-baseline justify-center gap-1.5">
+                    <span id="counter-done-val" class="text-4xl font-extrabold text-white tracking-tight">0</span>
+                    <span class="text-lg font-semibold text-slate-400">/ <span id="counter-target-val">1</span></span>
+                </div>
+                <p id="counter-remaining-text" class="text-xs text-slate-400 mt-1">Zostało: 1</p>
+                <div class="w-full bg-obsidian-800 rounded-full h-2.5 mt-3 overflow-hidden border border-obsidian-600/50">
+                    <div id="counter-progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Szybkie przyciski dodawania serii -->
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Dodaj serię</p>
+            <div class="grid grid-cols-5 gap-2 mb-3">
+                <button type="button" data-add="5" class="counter-add-btn py-2.5 rounded-xl bg-obsidian-700 hover:bg-emerald-500/20 hover:text-emerald-300 hover:border-emerald-500/40 border border-obsidian-600 text-sm font-bold text-slate-200 transition-all active:scale-95">+5</button>
+                <button type="button" data-add="10" class="counter-add-btn py-2.5 rounded-xl bg-obsidian-700 hover:bg-emerald-500/20 hover:text-emerald-300 hover:border-emerald-500/40 border border-obsidian-600 text-sm font-bold text-slate-200 transition-all active:scale-95">+10</button>
+                <button type="button" data-add="15" class="counter-add-btn py-2.5 rounded-xl bg-obsidian-700 hover:bg-emerald-500/20 hover:text-emerald-300 hover:border-emerald-500/40 border border-obsidian-600 text-sm font-bold text-slate-200 transition-all active:scale-95">+15</button>
+                <button type="button" data-add="20" class="counter-add-btn py-2.5 rounded-xl bg-obsidian-700 hover:bg-emerald-500/20 hover:text-emerald-300 hover:border-emerald-500/40 border border-obsidian-600 text-sm font-bold text-slate-200 transition-all active:scale-95">+20</button>
+                <button type="button" data-add="25" class="counter-add-btn py-2.5 rounded-xl bg-obsidian-700 hover:bg-emerald-500/20 hover:text-emerald-300 hover:border-emerald-500/40 border border-obsidian-600 text-sm font-bold text-slate-200 transition-all active:scale-95">+25</button>
+            </div>
+
+            <!-- Własna liczba -->
+            <div class="flex items-center gap-2 mb-4">
+                <input id="counter-custom-input" type="number" min="1" max="365" placeholder="Własna liczba (np. 12)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-obsidian-600 focus:border-emerald-500 focus:outline-none text-sm text-white placeholder-slate-500 transition-colors">
+                <button id="counter-custom-add-btn" type="button" class="px-4 py-2.5 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 border border-obsidian-600 text-sm font-semibold text-white transition-colors active:scale-95">
+                    Dodaj
+                </button>
+            </div>
+
+            <!-- Główne akcje -->
+            <div class="space-y-2">
+                <button id="counter-complete-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 text-sm font-bold transition-colors shadow-lg shadow-emerald-500/20 active:scale-95">
+                    Oznacz cały dzień jako zrobiony
+                </button>
+                <button id="counter-reset-day-btn" type="button" class="w-full py-2 px-4 rounded-xl bg-transparent hover:bg-red-500/10 text-slate-400 hover:text-red-400 border border-obsidian-600 hover:border-red-500/30 text-xs font-medium transition-colors">
+                    Wyzeruj ten dzień
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal ustawień synchronizacji GitHub Gist -->
     <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
@@ -306,6 +378,7 @@
         const TOTAL_DAYS = 365;
         const TOTAL_PUSHUPS_YEAR = (TOTAL_DAYS * (TOTAL_DAYS + 1)) / 2; // 66 795
         const STORAGE_KEY = 'pushup_challenge_2027_completed';
+        const PARTIAL_STORAGE_KEY = 'pushup_challenge_2027_partial';
         const SYNC_CONFIG_KEY = 'pushup_challenge_2027_sync_config';
         const GIST_FILENAME = 'progress.json';
 
@@ -336,7 +409,9 @@
 
         // Stan aplikacji
         let completedDays = new Set();
+        let partialProgress = {}; // { [dayOfYear]: count }
         let activeTab = 'all';
+        let activeCounterDay = null;
         const todayDayOfYear = getTodayDayOfYear();
         let syncConfig = { gistId: '', token: '' };
         let syncDebounceTimer = null;
@@ -353,9 +428,24 @@
                         completedDays = new Set(parsed.filter(d => Number.isInteger(d) && d >= 1 && d <= TOTAL_DAYS));
                     }
                 }
+                const rawPartial = localStorage.getItem(PARTIAL_STORAGE_KEY);
+                if (rawPartial) {
+                    const parsedPartial = JSON.parse(rawPartial);
+                    if (parsedPartial && typeof parsedPartial === 'object' && !Array.isArray(parsedPartial)) {
+                        partialProgress = {};
+                        Object.entries(parsedPartial).forEach(([k, v]) => {
+                            const day = Number(k);
+                            const count = Number(v);
+                            if (Number.isInteger(day) && day >= 1 && day <= TOTAL_DAYS && Number.isFinite(count) && count > 0) {
+                                partialProgress[day] = Math.min(Math.floor(count), day);
+                            }
+                        });
+                    }
+                }
             } catch (e) {
                 console.error('Błąd odczytu postępów z localStorage:', e);
                 completedDays = new Set();
+                partialProgress = {};
             }
         }
 
@@ -365,6 +455,7 @@
         function saveProgress() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedDays)));
+                localStorage.setItem(PARTIAL_STORAGE_KEY, JSON.stringify(partialProgress));
             } catch (e) {
                 console.error('Błąd zapisu postępów do localStorage:', e);
             }
@@ -501,23 +592,31 @@
                 monthDays.forEach(({ dayOfYear, dayOfMonth }) => {
                     const isDone = completedDays.has(dayOfYear);
                     const isToday = dayOfYear === todayDayOfYear;
+                    const partialDone = isDone ? dayOfYear : (partialProgress[dayOfYear] || 0);
+                    const hasPartial = !isDone && partialDone > 0;
+                    const partialPct = hasPartial ? Math.min((partialDone / dayOfYear) * 100, 100) : 0;
+
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.title = `${dayOfMonth} ${month.genitive} 2027 — Dzień ${dayOfYear}: ${dayOfYear} ${getPushupWord(dayOfYear)}`;
+                    btn.title = `${dayOfMonth} ${month.genitive} 2027 — Dzień ${dayOfYear}: ${partialDone}/${dayOfYear} ${getPushupWord(dayOfYear)}`;
                     btn.className = [
-                        'relative flex flex-col items-center justify-center p-2 rounded-xl border transition-all duration-150 select-none active:scale-95',
+                        'relative flex flex-col items-center justify-center p-2 rounded-xl border transition-all duration-150 select-none active:scale-95 overflow-hidden',
                         isDone
                             ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/30'
-                            : 'bg-obsidian-900/70 border-obsidian-600/80 text-slate-300 hover:border-emerald-500/40 hover:bg-obsidian-700',
+                            : hasPartial
+                                ? 'bg-obsidian-800 border-amber-500/50 text-amber-200 hover:bg-obsidian-700'
+                                : 'bg-obsidian-900/70 border-obsidian-600/80 text-slate-300 hover:border-emerald-500/40 hover:bg-obsidian-700',
                         isToday ? 'ring-2 ring-emerald-400/70 ring-offset-1 ring-offset-obsidian-800' : ''
                     ].join(' ');
 
                     btn.innerHTML = `
-                        <span class="text-[10px] font-medium ${isDone ? 'text-emerald-400/80' : 'text-slate-500'}">${dayOfMonth} ${month.short}</span>
-                        <span class="text-sm font-extrabold leading-tight mt-0.5 ${isDone ? 'text-emerald-300' : 'text-white'}">${dayOfYear}</span>
+                        <span class="text-[10px] font-medium ${isDone ? 'text-emerald-400/80' : hasPartial ? 'text-amber-400/90' : 'text-slate-500'}">${dayOfMonth} ${month.short}</span>
+                        <span class="text-sm font-extrabold leading-tight mt-0.5 ${isDone ? 'text-emerald-300' : hasPartial ? 'text-amber-200' : 'text-white'}">${dayOfYear}</span>
+                        ${hasPartial ? `<span class="text-[9px] font-semibold text-amber-400 leading-none mt-0.5">${partialDone}/${dayOfYear}</span>` : ''}
                         ${isDone ? '<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
+                        ${hasPartial ? `<span class="absolute bottom-0 left-0 h-1 bg-amber-400/80 transition-all" style="width:${partialPct}%"></span>` : ''}
                     `;
-                    btn.addEventListener('click', () => toggleDay(dayOfYear, btn));
+                    btn.addEventListener('click', () => openCounterModal(dayOfYear));
                     grid.appendChild(btn);
                 });
 
@@ -532,37 +631,44 @@
         function updateUI() {
             const totalCompletedDays = completedDays.size;
             let totalCompletedPushups = 0;
-            completedDays.forEach(d => {
-                totalCompletedPushups += d;
-            });
+            for (let d = 1; d <= TOTAL_DAYS; d++) {
+                if (completedDays.has(d)) {
+                    totalCompletedPushups += d;
+                } else if (partialProgress[d]) {
+                    totalCompletedPushups += Math.min(partialProgress[d], d);
+                }
+            }
 
-            const pushupsPercent = ((totalCompletedPushups / TOTAL_PUSHUPS_YEAR) * 100).toFixed(1);
-            const daysPercent = ((totalCompletedDays / TOTAL_DAYS) * 100).toFixed(1);
+            // Aktualizacja kart statystyk
+            const pushupPct = ((totalCompletedPushups / TOTAL_PUSHUPS_YEAR) * 100).toFixed(1);
+            const daysPct = ((totalCompletedDays / TOTAL_DAYS) * 100).toFixed(1);
             const { currentStreak, bestStreak } = calculateStreaks();
 
             const elTotalPushups = document.getElementById('stat-total-pushups');
             const elBarPushups = document.getElementById('bar-total-pushups');
-            const elPercentPushups = document.getElementById('percent-total-pushups');
+            const elPctPushups = document.getElementById('percent-total-pushups');
             const elCompletedDays = document.getElementById('stat-completed-days');
             const elBarDays = document.getElementById('bar-completed-days');
-            const elPercentDays = document.getElementById('percent-completed-days');
+            const elPctDays = document.getElementById('percent-completed-days');
             const elCurrentStreak = document.getElementById('stat-current-streak');
             const elStreakWord = document.getElementById('stat-streak-word');
             const elBestStreak = document.getElementById('stat-best-streak');
 
             if (elTotalPushups) elTotalPushups.textContent = totalCompletedPushups.toLocaleString('pl-PL');
-            if (elBarPushups) elBarPushups.style.width = `${pushupsPercent}%`;
-            if (elPercentPushups) elPercentPushups.textContent = `${pushupsPercent}%`;
+            if (elBarPushups) elBarPushups.style.width = `${pushupPct}%`;
+            if (elPctPushups) elPctPushups.textContent = `${pushupPct}%`;
+
             if (elCompletedDays) elCompletedDays.textContent = totalCompletedDays;
-            if (elBarDays) elBarDays.style.width = `${daysPercent}%`;
-            if (elPercentDays) elPercentDays.textContent = `${daysPercent}%`;
+            if (elBarDays) elBarDays.style.width = `${daysPct}%`;
+            if (elPctDays) elPctDays.textContent = `${daysPct}%`;
+
             if (elCurrentStreak) elCurrentStreak.textContent = currentStreak;
             if (elStreakWord) elStreakWord.textContent = getDayWord(currentStreak);
             if (elBestStreak) elBestStreak.textContent = bestStreak;
 
-            // Aktualizacja banera "Dzisiaj"
-            const info = getDateInfoFromDayOfYear(todayDayOfYear);
+            // Aktualizacja sekcji "Dzisiaj"
             const isTodayDone = completedDays.has(todayDayOfYear);
+            const info = getDateInfoFromDayOfYear(todayDayOfYear);
             const elTodayNum = document.getElementById('today-day-num');
             const elTodayShort = document.getElementById('today-month-short');
             const elTodayLabel = document.getElementById('today-date-label');
@@ -570,6 +676,22 @@
             const elTodayTarget = document.getElementById('today-pushups-target');
             const elTodayWord = document.getElementById('today-pushups-word');
             const elTodayBtn = document.getElementById('today-toggle-btn');
+            const elTodayCounterBtn = document.getElementById('today-counter-btn');
+            const elTodayPartialWrap = document.getElementById('today-partial-wrap');
+            const elTodayPartialBar = document.getElementById('today-partial-bar');
+            const elTodayPartialText = document.getElementById('today-partial-text');
+
+            const todayPartialDone = isTodayDone ? todayDayOfYear : (partialProgress[todayDayOfYear] || 0);
+            if (elTodayPartialWrap && elTodayPartialBar && elTodayPartialText) {
+                if (!isTodayDone && todayPartialDone > 0) {
+                    const pct = Math.min((todayPartialDone / todayDayOfYear) * 100, 100).toFixed(0);
+                    elTodayPartialWrap.classList.remove('hidden');
+                    elTodayPartialBar.style.width = `${pct}%`;
+                    elTodayPartialText.textContent = `${todayPartialDone} / ${todayDayOfYear}`;
+                } else {
+                    elTodayPartialWrap.classList.add('hidden');
+                }
+            }
 
             if (elTodayNum) elTodayNum.textContent = info.dayOfMonth;
             if (elTodayShort) elTodayShort.textContent = info.month.short;
@@ -578,13 +700,17 @@
             if (elTodayTarget) elTodayTarget.textContent = todayDayOfYear;
             if (elTodayWord) elTodayWord.textContent = getPushupWord(todayDayOfYear);
 
+            if (elTodayCounterBtn) {
+                elTodayCounterBtn.onclick = () => openCounterModal(todayDayOfYear);
+            }
+
             if (elTodayBtn) {
                 elTodayBtn.onclick = () => toggleDay(todayDayOfYear, elTodayBtn);
                 if (isTodayDone) {
-                    elTodayBtn.className = 'w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md active:scale-95 bg-obsidian-700 hover:bg-obsidian-600 text-emerald-400 border border-emerald-500/40';
+                    elTodayBtn.className = 'flex-1 sm:flex-none px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md active:scale-95 bg-obsidian-700 hover:bg-obsidian-600 text-emerald-400 border border-emerald-500/40';
                     elTodayBtn.innerHTML = '<span>✓ Dzisiaj zrobione!</span>';
                 } else {
-                    elTodayBtn.className = 'w-full sm:w-auto px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 bg-emerald-500 hover:bg-emerald-400 text-obsidian-950';
+                    elTodayBtn.className = 'flex-1 sm:flex-none px-5 py-3 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 active:scale-95 bg-emerald-500 hover:bg-emerald-400 text-obsidian-950';
                     elTodayBtn.innerHTML = '<span>Oznacz jako wykonane</span>';
                 }
             }
@@ -708,9 +834,19 @@
                         const parsed = JSON.parse(trimmed);
                         if (Array.isArray(parsed.completed)) {
                             completedDays = new Set(parsed.completed.filter(d => Number.isInteger(d) && d >= 1 && d <= TOTAL_DAYS));
-                            saveProgress();
-                            updateUI();
                         }
+                        if (parsed.partial && typeof parsed.partial === 'object' && !Array.isArray(parsed.partial)) {
+                            partialProgress = {};
+                            Object.entries(parsed.partial).forEach(([k, v]) => {
+                                const day = Number(k);
+                                const count = Number(v);
+                                if (Number.isInteger(day) && day >= 1 && day <= TOTAL_DAYS && Number.isFinite(count) && count > 0) {
+                                    partialProgress[day] = Math.min(Math.floor(count), day);
+                                }
+                            });
+                        }
+                        saveProgress();
+                        updateUI();
                     }
                 }
 
@@ -739,6 +875,7 @@
             try {
                 const payload = {
                     completed: Array.from(completedDays).sort((a, b) => a - b),
+                    partial: partialProgress,
                     updatedAt: new Date().toISOString()
                 };
 
@@ -791,8 +928,10 @@
         function toggleDay(dayNumber, triggerElement = null) {
             if (completedDays.has(dayNumber)) {
                 completedDays.delete(dayNumber);
+                delete partialProgress[dayNumber];
             } else {
                 completedDays.add(dayNumber);
+                delete partialProgress[dayNumber];
             }
             saveProgress();
             updateUI();
@@ -807,77 +946,129 @@
         }
 
         /**
-         * Obsługa modalu ustawień synchronizacji GitHub Gist
+         * Aktualizuje widok wewnątrz modalu licznika dla aktywnego dnia
          */
-        function setupSyncModal() {
-            const modal = document.getElementById('sync-modal');
-            const openBtn = document.getElementById('open-sync-modal');
-            const closeBtn = document.getElementById('close-sync-modal');
-            const gistInput = document.getElementById('sync-gist-id');
-            const tokenInput = document.getElementById('sync-token');
-            const saveBtn = document.getElementById('sync-save-btn');
-            const pullBtn = document.getElementById('sync-pull-btn');
-            const pushBtn = document.getElementById('sync-push-btn');
-            const disconnectBtn = document.getElementById('sync-disconnect-btn');
-            const feedback = document.getElementById('sync-modal-feedback');
+        function refreshCounterModalView() {
+            if (!activeCounterDay) return;
+            const d = activeCounterDay;
+            const info = getDateInfoFromDayOfYear(d);
+            const isDone = completedDays.has(d);
+            const doneVal = isDone ? d : (partialProgress[d] || 0);
+            const remaining = Math.max(d - doneVal, 0);
+            const pct = Math.min((doneVal / d) * 100, 100);
+
+            document.getElementById('counter-date-label').textContent = `${info.dayOfMonth} ${info.month.genitive} ${YEAR}`;
+            document.getElementById('counter-day-num').textContent = d;
+            document.getElementById('counter-done-val').textContent = doneVal;
+            document.getElementById('counter-target-val').textContent = d;
+            document.getElementById('counter-progress-bar').style.width = `${pct}%`;
+
+            const remEl = document.getElementById('counter-remaining-text');
+            if (remaining === 0) {
+                remEl.textContent = 'Cel na ten dzień osiągnięty!';
+                remEl.className = 'text-xs text-emerald-400 font-semibold mt-1';
+            } else {
+                remEl.textContent = `Zostało: ${remaining} ${getPushupWord(remaining)}`;
+                remEl.className = 'text-xs text-slate-400 mt-1';
+            }
+        }
+
+        /**
+         * Otwiera modal licznika dla konkretnego dnia
+         */
+        function openCounterModal(dayNumber) {
+            activeCounterDay = dayNumber;
+            const customInput = document.getElementById('counter-custom-input');
+            if (customInput) customInput.value = '';
+            refreshCounterModalView();
+            const modal = document.getElementById('counter-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        /**
+         * Dodaje serię pompek do aktywnego dnia
+         */
+        function addPushupsToActiveDay(amount) {
+            if (!activeCounterDay || !Number.isFinite(amount) || amount <= 0) return;
+            const d = activeCounterDay;
+            const current = completedDays.has(d) ? d : (partialProgress[d] || 0);
+            const next = Math.min(current + Math.floor(amount), d);
+
+            if (next >= d) {
+                completedDays.add(d);
+                delete partialProgress[d];
+            } else {
+                completedDays.delete(d);
+                partialProgress[d] = next;
+            }
+
+            saveProgress();
+            updateUI();
+            refreshCounterModalView();
+            scheduleAutoPush();
+        }
+
+        /**
+         * Konfiguracja zdarzeń modalu licznika pompek
+         */
+        function setupCounterModal() {
+            const modal = document.getElementById('counter-modal');
+            const closeBtn = document.getElementById('close-counter-modal');
+            const addButtons = document.querySelectorAll('.counter-add-btn');
+            const customInput = document.getElementById('counter-custom-input');
+            const customAddBtn = document.getElementById('counter-custom-add-btn');
+            const completeBtn = document.getElementById('counter-complete-btn');
+            const resetDayBtn = document.getElementById('counter-reset-day-btn');
 
             const closeModal = () => {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
+                activeCounterDay = null;
             };
-
-            openBtn.addEventListener('click', () => {
-                gistInput.value = syncConfig.gistId;
-                tokenInput.value = syncConfig.token;
-                feedback.classList.add('hidden');
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            });
 
             closeBtn.addEventListener('click', closeModal);
             modal.addEventListener('click', (e) => {
                 if (e.target === modal) closeModal();
             });
 
-            saveBtn.addEventListener('click', async () => {
-                const gistId = gistInput.value.trim();
-                const token = tokenInput.value.trim();
-                if (!gistId || !token) {
-                    showSyncFeedback('Uzupełnij oba pola: Gist ID oraz GitHub Token.', 'error');
-                    return;
-                }
-                syncConfig = { gistId, token };
-                saveSyncConfig();
-                const ok = await pullFromGist(true);
-                if (!ok) {
-                    showSyncFeedback('Zapisano dane, ale połączenie nie powiodło się. Sprawdź Gist ID i token.', 'error');
-                }
+            addButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    addPushupsToActiveDay(Number(btn.dataset.add));
+                });
             });
 
-            pullBtn.addEventListener('click', () => {
-                syncConfig.gistId = gistInput.value.trim() || syncConfig.gistId;
-                syncConfig.token = tokenInput.value.trim() || syncConfig.token;
-                pullFromGist(true);
-            });
-
-            pushBtn.addEventListener('click', () => {
-                syncConfig.gistId = gistInput.value.trim() || syncConfig.gistId;
-                syncConfig.token = tokenInput.value.trim() || syncConfig.token;
-                pushToGist(true);
-            });
-
-            disconnectBtn.addEventListener('click', () => {
-                clearTimeout(syncDebounceTimer);
-                syncConfig = { gistId: '', token: '' };
-                try {
-                    localStorage.removeItem(SYNC_CONFIG_KEY);
-                } catch (e) {
-                    console.error('Błąd usuwania konfiguracji sync:', e);
+            const handleCustomAdd = () => {
+                const val = Number(customInput.value);
+                if (Number.isFinite(val) && val > 0) {
+                    addPushupsToActiveDay(val);
+                    customInput.value = '';
                 }
-                gistInput.value = '';
-                tokenInput.value = '';
-                setSyncStatus('local');
-                showSyncFeedback('Rozłączono synchronizację. Dane lokalne pozostały bezpieczne.', 'info');
+            };
+
+            customAddBtn.addEventListener('click', handleCustomAdd);
+            customInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') handleCustomAdd();
+            });
+
+            completeBtn.addEventListener('click', () => {
+                if (!activeCounterDay) return;
+                completedDays.add(activeCounterDay);
+                delete partialProgress[activeCounterDay];
+                saveProgress();
+                updateUI();
+                scheduleAutoPush();
+                closeModal();
+            });
+
+            resetDayBtn.addEventListener('click', () => {
+                if (!activeCounterDay) return;
+                completedDays.delete(activeCounterDay);
+                delete partialProgress[activeCounterDay];
+                saveProgress();
+                updateUI();
+                refreshCounterModalView();
+                scheduleAutoPush();
             });
         }
 
@@ -908,6 +1099,7 @@
 
             confirmBtn.addEventListener('click', () => {
                 completedDays.clear();
+                partialProgress = {};
                 saveProgress();
                 updateUI();
                 scheduleAutoPush();
@@ -921,6 +1113,7 @@
             loadSyncConfig();
             renderTabs();
             updateUI();
+            setupCounterModal();
             setupSyncModal();
             setupResetModal();
             if (isSyncConfigured()) {
